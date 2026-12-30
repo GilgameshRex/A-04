@@ -1,0 +1,280 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif-tc: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+  --font-sans-tc: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+
+  --color-night-canvas: #0b1319;
+  --color-night-panel: #121e25;
+  --color-night-surface: #182730;
+  --color-night-line: #2a4048;
+
+  --color-ivory: #efe9dc;
+  --color-mist-text: #a7b8bd;
+  --color-muted-text: #738890;
+
+  --color-celadon: #6fb5a6;
+  --color-celadon-soft: #9ed7c9;
+  --color-starlight: #a6e3c9;
+  --color-gold: #d9b46a;
+  --color-gold-bright: #f0d79a;
+  --color-ember: #cf7c66;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    font-family: var(--font-sans-tc);
+    background-color: #0b1319;
+    color: #efe9dc;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-serif-tc);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deep nocturnal indigo + ink-green atmospheric gradient with subtle rice-paper grain */
+.teahouse-backdrop {
+  position: relative;
+  background-color: #0b1319;
+  background-image:
+    radial-gradient(ellipse 75% 50% at 50% -10%, rgba(217, 180, 106, 0.14), transparent 64%),
+    radial-gradient(ellipse 58% 48% at 88% 16%, rgba(44, 104, 96, 0.2), transparent 62%),
+    radial-gradient(ellipse 65% 52% at 12% 84%, rgba(26, 62, 74, 0.34), transparent 65%),
+    linear-gradient(165deg, #0b141c 0%, #0e1d20 48%, #0a1216 100%);
+}
+
+.washi-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Subtle Eastern rice-paper card frame with delicate corner notches */
+.teahouse-card {
+  position: relative;
+  background-image: linear-gradient(180deg, rgba(255, 248, 232, 0.025) 0%, rgba(16, 28, 34, 0.0) 100%);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.teahouse-card-interactive:hover {
+  transform: translate3d(0, -3px, 0);
+}
+
+/* Ornamental corner tick marks using pure CSS gradients (no extra DOM clutter) */
+.corner-ornament {
+  background-image:
+    linear-gradient(#d9b46a, #d9b46a),
+    linear-gradient(#d9b46a, #d9b46a),
+    linear-gradient(#d9b46a, #d9b46a),
+    linear-gradient(#d9b46a, #d9b46a),
+    linear-gradient(#d9b46a, #d9b46a),
+    linear-gradient(#d9b46a, #d9b46a),
+    linear-gradient(#d9b46a, #d9b46a),
+    linear-gradient(#d9b46a, #d9b46a);
+  background-size: 14px 1px, 1px 14px, 14px 1px, 1px 14px, 14px 1px, 1px 14px, 14px 1px, 1px 14px;
+  background-position:
+    10px 10px, 10px 10px,
+    calc(100% - 10px) 10px, calc(100% - 10px) 10px,
+    10px calc(100% - 10px), 10px calc(100% - 10px),
+    calc(100% - 10px) calc(100% - 10px), calc(100% - 10px) calc(100% - 10px);
+  background-repeat: no-repeat;
+}
+
+/* Compositor-only ambient animations */
+@keyframes mistDriftSlow {
+  0% {
+    transform: translate3d(-3%, 0, 0);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(3%, -1.5%, 0);
+    opacity: 0.44;
+  }
+  100% {
+    transform: translate3d(-3%, 0, 0);
+    opacity: 0.28;
+  }
+}
+
+@keyframes steamRise {
+  0% {
+    transform: translate3d(0, 6px, 0) scaleY(0.85);
+    opacity: 0;
+  }
+  42% {
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(0, -15px, 0) scaleY(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes breatheGlow {
+  0%,
+  100% {
+    opacity: 0.36;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes lanternPulse {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes softFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes floatGainUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 8px, 0) scale(0.95);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(-50%, -6px, 0) scale(1.02);
+  }
+  75% {
+    opacity: 1;
+    transform: translate3d(-50%, -26px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -44px, 0) scale(0.96);
+  }
+}
+
+@keyframes rippleExpand {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes leafBloom {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.55);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-mist-drift {
+  animation: mistDriftSlow 18s ease-in-out infinite;
+}
+
+.animate-steam {
+  animation: steamRise 3.1s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: gentleFloat 5.5s ease-in-out infinite;
+}
+
+.animate-breathe-glow {
+  animation: breatheGlow 3.6s ease-in-out infinite;
+}
+
+.animate-lantern-glow {
+  animation: lanternPulse 4.6s ease-in-out infinite;
+}
+
+.animate-soft-in {
+  animation: softFadeIn 190ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-float-gain {
+  animation: floatGainUp 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-ripple {
+  animation: rippleExpand 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-astrolabe {
+  animation: slowSpin 90s linear infinite;
+}
+
+.animate-leaf-bloom {
+  animation: leafBloom 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mist-drift,
+  .animate-steam,
+  .animate-float,
+  .animate-breathe-glow,
+  .animate-lantern-glow,
+  .animate-soft-in,
+  .animate-float-gain,
+  .animate-ripple,
+  .animate-astrolabe,
+  .animate-leaf-bloom {
+    animation: none !important;
+    transition: none !important;
+  }
+}

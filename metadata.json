@@ -1,0 +1,6 @@
+{
+  "name": "星芽茶屋",
+  "description": "一款結合園藝養成、五步霧林節點採集與月相泡茶經營的東方夜幕網頁遊戲。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
