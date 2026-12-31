@@ -15,6 +15,13 @@ export type NodeType =
 export type TabId = 'yard' | 'explore' | 'teahouse' | 'skilltree' | 'codex';
 export type TeapotId = 'clay_pot' | 'celadon_pot' | 'star_gold_pot';
 export type IncenseId = 'bamboo_censer' | 'pine_censer' | 'moon_jade_censer';
+export type DecorationId =
+  | 'moon_scroll_art'
+  | 'plum_vase'
+  | 'star_folding_screen'
+  | 'wind_chime_arch'
+  | 'fox_statue'
+  | 'bamboo_fountain';
 export type SkillLeafStyle = 'emerald_sprout' | 'celadon_willow' | 'gold_ginkgo' | 'moon_blossom' | 'star_lotus';
 export type GuestId = 'chen_yan' | 'su_ying' | 'gu_he' | 'mist_traveler';
 export type GuestMood = 'calm' | 'curious' | 'moved' | 'wary';
@@ -1024,6 +1031,73 @@ export interface ActiveExpedition {
   log: ExpeditionLogEntry[];
 }
 
+export interface DecorationConfig {
+  id: DecorationId;
+  name: string;
+  scene: 'teahouse' | 'yard';
+  sceneLabel: string;
+  description: string;
+  currency: 'coins' | 'stardust';
+  cost: number;
+}
+
+export const DECORATION_CATALOG: DecorationConfig[] = [
+  {
+    id: 'moon_scroll_art',
+    name: '月影掛軸',
+    scene: 'teahouse',
+    sceneLabel: '茶屋牆面',
+    description: '手繪水墨滿月與松影掛軸，懸於茶爐後方左側壁面。',
+    currency: 'coins',
+    cost: 24,
+  },
+  {
+    id: 'plum_vase',
+    name: '白瓷梅枝瓶',
+    scene: 'teahouse',
+    sceneLabel: '茶屋櫃檯',
+    description: '溫潤青白釉細頸花瓶，插著淡粉微光的寒梅細枝。',
+    currency: 'coins',
+    cost: 32,
+  },
+  {
+    id: 'star_folding_screen',
+    name: '星金屏風',
+    scene: 'teahouse',
+    sceneLabel: '茶屋角落',
+    description: '靛青漆面三折屏風，以金箔描繪星夜山巒，為席間添上靜謐層次。',
+    currency: 'stardust',
+    cost: 8,
+  },
+  {
+    id: 'wind_chime_arch',
+    name: '星璃風鈴架',
+    scene: 'yard',
+    sceneLabel: '後院步石旁',
+    description: '檜木小架懸著琉璃風鈴，隨夜風與短冊輕輕搖曳。',
+    currency: 'coins',
+    cost: 22,
+  },
+  {
+    id: 'fox_statue',
+    name: '青苔石狐',
+    scene: 'yard',
+    sceneLabel: '霧林門畔',
+    description: '披著朱紅圍巾的低多邊形守門小石狐，靜望霧林歸途。',
+    currency: 'coins',
+    cost: 36,
+  },
+  {
+    id: 'bamboo_fountain',
+    name: '竹筒鹿威し',
+    scene: 'yard',
+    sceneLabel: '晨露井側',
+    description: '清雅的青竹水缽與微擺竹筒，池水映著點點月輝。',
+    currency: 'stardust',
+    cost: 10,
+  },
+];
+
 export interface GameSaveState {
   schemaVersion: number;
   savedAt: string;
@@ -1051,6 +1125,10 @@ export interface GameSaveState {
     incense: IncenseId;
     unlockedTeapots: TeapotId[];
     unlockedIncenses: IncenseId[];
+  };
+  decorations: {
+    unlocked: DecorationId[];
+    placed: DecorationId[];
   };
   guestAffinity: Record<GuestId, number>;
   muted: boolean;
@@ -1118,6 +1196,13 @@ export function createInitialAffinity(): Record<GuestId, number> {
   };
 }
 
+export function createInitialDecorations(): GameSaveState['decorations'] {
+  return {
+    unlocked: [],
+    placed: [],
+  };
+}
+
 export function createInitialState(): GameSaveState {
   return {
     schemaVersion: GAME_CONFIG.SAVE_SCHEMA_VERSION,
@@ -1152,6 +1237,7 @@ export function createInitialState(): GameSaveState {
     codex: createInitialCodex('new_moon'),
     brewAssistMode: false,
     equipment: createInitialEquipment(),
+    decorations: createInitialDecorations(),
     guestAffinity: createInitialAffinity(),
     muted: false,
   };

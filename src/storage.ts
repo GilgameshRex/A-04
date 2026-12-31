@@ -4,8 +4,10 @@ import {
   CODEX_RECIPES,
   createInitialAffinity,
   createInitialCodex,
+  createInitialDecorations,
   createInitialEquipment,
   createInitialState,
+  DECORATION_CATALOG,
   EQUIPMENT_CATALOG,
   GAME_CONFIG,
   getCurrentMoon,
@@ -13,6 +15,7 @@ import {
   MOON_PHASE_TO_EVENT_ID,
   type ActiveExpedition,
   type CodexState,
+  type DecorationId,
   type GameSaveState,
   type GuestId,
   type IncenseId,
@@ -267,6 +270,17 @@ function sanitizeEquipment(raw: unknown): GameSaveState['equipment'] {
   };
 }
 
+const VALID_DECORATION_IDS = DECORATION_CATALOG.map((d) => d.id) as DecorationId[];
+
+function sanitizeDecorations(raw: unknown): GameSaveState['decorations'] {
+  const fallback = createInitialDecorations();
+  if (!isRecord(raw)) return fallback;
+  const unlocked = uniqueFilter<DecorationId>(raw.unlocked, VALID_DECORATION_IDS);
+  const placedRaw = uniqueFilter<DecorationId>(raw.placed, VALID_DECORATION_IDS);
+  const placed = placedRaw.filter((id) => unlocked.includes(id));
+  return { unlocked, placed };
+}
+
 function sanitizeAffinity(
   raw: unknown,
   discoveredGuests: GuestId[],
@@ -312,6 +326,7 @@ export function migrateAndSanitizeSave(raw: unknown): { state: GameSaveState; mi
   });
 
   const equipment = sanitizeEquipment(raw.equipment);
+  const decorations = sanitizeDecorations(raw.decorations);
   const guestAffinity = sanitizeAffinity(raw.guestAffinity, codex.discovered.guests, fromVersion);
 
   const state: GameSaveState = {
@@ -337,6 +352,7 @@ export function migrateAndSanitizeSave(raw: unknown): { state: GameSaveState; mi
     codex,
     brewAssistMode: Boolean(raw.brewAssistMode),
     equipment,
+    decorations,
     guestAffinity,
     muted: Boolean(raw.muted),
   };

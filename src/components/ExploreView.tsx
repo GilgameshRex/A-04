@@ -18,9 +18,71 @@ interface ExploreViewProps {
   onSelectNode: (node: NodeConfig) => void;
   onSpiritChoice: (choiceId: 'offer_dew' | 'walk_past') => void;
   onContinueStep: () => void;
-  onFinishExpedition: () => void;
+  onFinishExpedition: (destination?: 'yard' | 'teahouse') => void;
+  onGoYard?: () => void;
   onGoTeaHouse: () => void;
   onSettleNow: () => void;
+}
+
+const FOREST_SPORES = [
+  { left: '8%', top: '76%', delay: '0s', duration: '8.2s', size: 4 },
+  { left: '19%', top: '62%', delay: '1.8s', duration: '9.4s', size: 3 },
+  { left: '31%', top: '82%', delay: '0.7s', duration: '7.6s', size: 5 },
+  { left: '46%', top: '68%', delay: '2.9s', duration: '10.2s', size: 3 },
+  { left: '59%', top: '79%', delay: '1.2s', duration: '8.6s', size: 4 },
+  { left: '72%', top: '60%', delay: '3.6s', duration: '9.0s', size: 3 },
+  { left: '84%', top: '74%', delay: '2.1s', duration: '7.8s', size: 5 },
+  { left: '92%', top: '56%', delay: '0.4s', duration: '8.9s', size: 3 },
+];
+
+function MistForestAtmosphere({ miasmaRatio }: { miasmaRatio: number }) {
+  const sporeColor = miasmaRatio > 0.6 ? '#e8a38d' : miasmaRatio > 0.35 ? '#f0d79a' : '#a6e3c9';
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden" aria-hidden="true">
+      <svg
+        viewBox="0 0 240 240"
+        className="animate-tree-sway absolute -bottom-6 -left-10 w-44 sm:w-56 opacity-45"
+        fill="#081115"
+      >
+        <path d="M120 24 L152 88 H134 L168 148 H144 L182 220 H58 L96 148 H72 L106 88 H88 Z" />
+        <rect x="110" y="210" width="20" height="34" />
+      </svg>
+      <svg
+        viewBox="0 0 240 240"
+        className="animate-tree-sway absolute -bottom-8 -right-12 w-48 sm:w-64 opacity-40"
+        style={{ animationDelay: '-3.5s', animationDuration: '11s' }}
+        fill="#091318"
+      >
+        <path d="M120 18 L156 84 H136 L174 146 H148 L188 222 H52 L92 146 H66 L104 84 H84 Z" />
+        <rect x="110" y="212" width="20" height="32" />
+      </svg>
+      <div
+        className="animate-mist-drift absolute bottom-0 left-[-10%] right-[-10%] h-40 opacity-50"
+        style={{
+          background:
+            miasmaRatio > 0.45
+              ? 'radial-gradient(ellipse 65% 70% at 50% 100%, rgba(188, 110, 88, 0.24), transparent 72%)'
+              : 'radial-gradient(ellipse 65% 70% at 50% 100%, rgba(111, 181, 166, 0.22), transparent 72%)',
+        }}
+      />
+      {FOREST_SPORES.map((s, idx) => (
+        <span
+          key={idx}
+          className="animate-spore-float absolute rounded-full"
+          style={{
+            left: s.left,
+            top: s.top,
+            width: `${s.size}px`,
+            height: `${s.size}px`,
+            backgroundColor: sporeColor,
+            boxShadow: `0 0 10px ${sporeColor}`,
+            animationDelay: s.delay,
+            animationDuration: s.duration,
+          }}
+        />
+      ))}
+    </div>
+  );
 }
 
 const RISK_STYLE: Record<NodeConfig['riskLabel'], { text: string; bg: string; border: string }> = {
@@ -131,7 +193,7 @@ function ExpeditionSummary({
 }: {
   exp: ActiveExpedition;
   isRetreat: boolean;
-  onConfirm: () => void;
+  onConfirm: (destination: 'yard' | 'teahouse') => void;
 }) {
   const lootToShow = isRetreat && exp.retreatKeptLoot ? exp.retreatKeptLoot : exp.loot;
   const totalLeaves = getSatchelTotal(lootToShow);
@@ -199,13 +261,22 @@ function ExpeditionSummary({
         ))}
       </div>
 
-      <button
-        type="button"
-        onClick={onConfirm}
-        className="w-full sm:w-auto px-8 py-3 rounded-lg bg-[#d9b46a] text-[#11181c] text-sm font-semibold hover:bg-[#f0d79a] transition-colors cursor-pointer"
-      >
-        回屋前往茶屋泡茶
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={() => onConfirm('teahouse')}
+          className="w-full sm:w-auto px-7 py-3 rounded-lg bg-[#d9b46a] text-[#11181c] text-sm font-semibold hover:bg-[#f0d79a] transition-colors cursor-pointer"
+        >
+          前往茶屋泡茶
+        </button>
+        <button
+          type="button"
+          onClick={() => onConfirm('yard')}
+          className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#1a2c34] border border-[#3e6166] text-[#dce7e8] text-sm font-medium hover:border-[#6fb5a6] hover:text-[#f3eddf] transition-colors cursor-pointer"
+        >
+          回到 3D 後院
+        </button>
+      </div>
     </section>
   );
 }
@@ -218,23 +289,26 @@ export function ExploreView({
   onSpiritChoice,
   onContinueStep,
   onFinishExpedition,
+  onGoYard,
   onGoTeaHouse,
   onSettleNow,
 }: ExploreViewProps) {
   const exp = state.activeExpedition;
   const derived = getDerivedStats(state.upgrades, state.equipment);
+  const miasmaRatio = exp ? exp.miasma / Math.max(1, exp.miasmaMax) : 0;
 
   // Ready / Prep view
   if (!exp) {
     return (
-      <div className="space-y-6 animate-soft-in">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#243840] pb-5">
+      <div className="relative space-y-6 animate-soft-in">
+        <MistForestAtmosphere miasmaRatio={miasmaRatio} />
+        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#243840] pb-5">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#f3eddf] tracking-wide">
               霧林採集
             </h2>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#a5b5ba]">
-              <span>五步節點探索</span>
+              <span>2D 動畫霧林 · 五步節點探索</span>
               <span aria-hidden="true" className="text-[#4a6169]">·</span>
               <span className="inline-flex items-center gap-1.5">
                 <MoonIcon phase={moon.id} size={18} />
@@ -242,14 +316,32 @@ export function ExploreView({
               </span>
             </div>
           </div>
+          {onGoYard && (
+            <button
+              type="button"
+              onClick={onGoYard}
+              className="self-start md:self-auto px-4 py-2 rounded-lg bg-[#16252c] border border-[#2f4951] text-xs sm:text-sm text-[#c8d8db] hover:border-[#6fb5a6] hover:text-[#f3eddf] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              返回後院
+            </button>
+          )}
         </div>
 
         {state.expeditionDoneThisCycle && (
-          <div className="rounded-xl bg-[#16272c] border border-[#3f6c64] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative z-10 rounded-xl bg-[#16272c] border border-[#3f6c64] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-sm text-[#cbe2dc]">
               本輪已外出採集歸來，建議先至「茶屋」依今夜月相泡茶並結算，以推進月相與後院生長。
             </p>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {onGoYard && (
+                <button
+                  type="button"
+                  onClick={onGoYard}
+                  className="px-4 py-2 rounded-lg bg-[#1d2e35] border border-[#365159] text-[#efe9dc] text-sm hover:border-[#6fb5a6] whitespace-nowrap cursor-pointer"
+                >
+                  回到後院
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onGoTeaHouse}
@@ -268,7 +360,7 @@ export function ExploreView({
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <section className="lg:col-span-7 rounded-xl bg-[#121e25] border border-[#263a42] overflow-hidden flex flex-col justify-between">
             <div className="relative">
               <NodeIllustration type="ancient_tree" className="h-36 sm:h-40" />
@@ -354,11 +446,18 @@ export function ExploreView({
   // Summary screens
   if (exp.phase === 'COMPLETE' || exp.phase === 'RETREAT') {
     return (
-      <div className="space-y-6 animate-soft-in">
-        <div className="border-b border-[#243840] pb-4">
+      <div className="relative space-y-6 animate-soft-in">
+        <MistForestAtmosphere miasmaRatio={miasmaRatio} />
+        <div className="relative z-10 border-b border-[#243840] pb-4">
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#f3eddf]">霧林結算</h2>
         </div>
-        <ExpeditionSummary exp={exp} isRetreat={exp.phase === 'RETREAT'} onConfirm={onFinishExpedition} />
+        <div className="relative z-10">
+          <ExpeditionSummary
+            exp={exp}
+            isRetreat={exp.phase === 'RETREAT'}
+            onConfirm={(dest) => onFinishExpedition(dest)}
+          />
+        </div>
       </div>
     );
   }
@@ -366,9 +465,10 @@ export function ExploreView({
   const satchelUsed = getSatchelTotal(exp.loot);
 
   return (
-    <div className="space-y-6 animate-soft-in">
+    <div className="relative space-y-6 animate-soft-in">
+      <MistForestAtmosphere miasmaRatio={miasmaRatio} />
       {/* Expedition status HUD */}
-      <div className="rounded-xl bg-[#121e25] border border-[#263a42] p-5 space-y-4">
+      <div className="relative z-10 rounded-xl bg-[#121e25]/92 border border-[#263a42] p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <h2 className="font-display text-2xl font-semibold text-[#f3eddf]">
@@ -429,7 +529,7 @@ export function ExploreView({
 
       {/* Phase: Illustrated Node Choice Cards */}
       {exp.phase === 'EXPLORING' && (
-        <div className="space-y-4">
+        <div className="relative z-10 space-y-4">
           <div className="flex items-baseline justify-between">
             <h3 className="font-display text-xl text-[#efe9dc]">擇一路線前進</h3>
             <span className="text-xs text-[#889ca3]">點擊卡片進入該節點</span>
@@ -518,7 +618,7 @@ export function ExploreView({
 
       {/* Phase: Mist Spirit Dilemma */}
       {exp.phase === 'SPIRIT_CHOICE' && (
-        <section className="rounded-xl bg-[#132127] border border-[#4f7770] overflow-hidden max-w-2xl mx-auto animate-soft-in">
+        <section className="relative z-10 rounded-xl bg-[#132127]/95 border border-[#4f7770] overflow-hidden max-w-2xl mx-auto animate-soft-in">
           <div className="relative">
             <NodeIllustration type="mist_spirit" className="h-36" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#132127] via-transparent to-transparent" />
@@ -564,7 +664,7 @@ export function ExploreView({
 
       {/* Phase: Node Outcome */}
       {exp.phase === 'OUTCOME' && exp.lastOutcome && (
-        <section className="rounded-xl bg-[#121e25] border border-[#2f4750] corner-ornament overflow-hidden max-w-2xl mx-auto animate-soft-in">
+        <section className="relative z-10 rounded-xl bg-[#121e25]/95 border border-[#2f4750] corner-ornament overflow-hidden max-w-2xl mx-auto animate-soft-in">
           {exp.selectedNode && (
             <div className="relative">
               <NodeIllustration type={exp.selectedNode.type} className="h-32" />
@@ -603,7 +703,7 @@ export function ExploreView({
 
       {/* Compact expedition trail log */}
       {exp.log.length > 0 && (
-        <div className="pt-4 border-t border-[#21333b]">
+        <div className="relative z-10 pt-4 border-t border-[#21333b]">
           <div className="text-xs text-[#7d9299] mb-2">此行札記</div>
           <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#9cb0b5]">
             {exp.log.map((item, idx) => (
